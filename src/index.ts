@@ -1,19 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import config from "./config.schema.json" with { type: "json" };
-import { jsonSchemaToType } from "@ark/json-schema";
-import { type, type JsonSchema } from "arktype";
+import { type } from "arktype";
 import { parse } from "yaml";
-import type { ConfigSchema } from "./schema";
-
-const configType = jsonSchemaToType(config as JsonSchema) as type<ConfigSchema>;
-type Config = typeof configType.infer;
+import { validateConfig } from "./validators";
 
 const configPath = join(dirname(fileURLToPath(import.meta.url)), "config.yaml");
 const configObject = parse(await readFile(configPath, "utf8"));
 
-const out = configType(configObject);
+const out = validateConfig(configObject, "v1");
 
 if (out instanceof type.errors) {
   console.error("> Failed to validate config");
