@@ -1,0 +1,10 @@
+connections:
+  default:
+    host: https://api.example.com
+    apiKey: "1234567890"
+  analytics:
+    host: https://api.example.com
+    apiKey: "1234567890"
+  model:
+    host: https://api.example.com
+    apiKey: "1234567890"

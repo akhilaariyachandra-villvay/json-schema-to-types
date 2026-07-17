@@ -1,27 +1,17 @@
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import config from "./config.schema.json" with { type: "json" };
 import { jsonSchemaToType } from "@ark/json-schema";
 import { type, type JsonSchema } from "arktype";
+import { parse } from "yaml";
 import type { ConfigSchema } from "./schema";
 
 const configType = jsonSchemaToType(config as JsonSchema) as type<ConfigSchema>;
 type Config = typeof configType.infer;
 
-const configObject = {
-  connections: {
-    default: {
-      host: "https://api.example.com",
-      apiKey: "1234567890",
-    },
-    analytics: {
-      host: "https://api.example.com",
-      apiKey: "1234567890",
-    },
-    model: {
-      host: "https://api.example.com",
-      apiKey: "1234567890",
-    },
-  },
-};
+const configPath = join(dirname(fileURLToPath(import.meta.url)), "config.yaml");
+const configObject = parse(await readFile(configPath, "utf8"));
 
 const out = configType(configObject);
 
