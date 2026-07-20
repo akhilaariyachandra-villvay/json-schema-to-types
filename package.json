@@ -5,7 +5,6 @@
   "main": "index.js",
   "scripts": {
     "generate-schema": "tsx src/generate-schema.ts",
-    "typegen": "tsx src/typegen.ts",
     "start": "tsx src/index.ts"
   },
   "keywords": [],
@@ -21,11 +20,9 @@
   "type": "module",
   "devDependencies": {
     "@types/node": "^26.1.1",
-    "json-schema-to-typescript-lite": "15.0.0",
     "typescript": "7.0.2"
   },
   "dependencies": {
-    "@ark/json-schema": "0.0.7",
     "arktype": "2.2.3",
     "tsx": "4.23.1",
     "yaml": "^2.9.0"
