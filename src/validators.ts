@@ -1,36 +1,38 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { jsonSchemaToType } from "@ark/json-schema";
-import { type, type ArkErrors, type JsonSchema } from "arktype";
-import type { ConfigSchemas } from "./schema";
+import { type, type ArkErrors } from "arktype";
+import { configV1, configV2, type ConfigSchemas } from "./schema";
 
-export type Versions = keyof ConfigSchemas;
+const schemas = {
+  1: configV1,
+  2: configV2,
+} as const;
+
+export type Versions = keyof typeof schemas;
 
 export type Config<T extends Versions> = ConfigSchemas[T];
 
-const configsDir = join(dirname(fileURLToPath(import.meta.url)), "configs");
+const supportedVersions = Object.keys(schemas).join(", ");
 
-const validators = Object.fromEntries(
-  readdirSync(configsDir)
-    .filter((file) => file.endsWith(".schema.json"))
-    .sort()
-    .map((file) => {
-      const version = file.replace(/\.schema\.json$/, "");
-      const schema = JSON.parse(
-        readFileSync(join(configsDir, file), "utf8"),
-      ) as JsonSchema;
-      const validator = jsonSchemaToType(schema);
+export const resolveVersion = (config: unknown): Versions => {
+  if (typeof config !== "object" || config === null || !("version" in config)) {
+    throw new Error("Config version is not defined");
+  }
 
-      return [version, validator];
-    }),
-) as { [K in Versions]: type<ConfigSchemas[K]> };
+  const { version } = config;
+
+  if (version === 1 || version === 2) {
+    return version;
+  }
+
+  throw new Error(
+    `Unsupported config version: ${JSON.stringify(version)}. Supported versions: ${supportedVersions}`,
+  );
+};
 
 export const validateConfig = <T extends Versions>(
   config: unknown,
   version: T,
 ): Config<T> | ArkErrors => {
-  const result = validators[version](config);
+  const result = schemas[version](config);
 
   if (result instanceof type.errors) {
     return result;

@@ -25,5 +25,5 @@
 
     "exactOptionalPropertyTypes": true
   },
-  "include": ["src/**/*.ts", "src/schema.d.ts"]
+  "include": ["src/**/*.ts"]
 }
